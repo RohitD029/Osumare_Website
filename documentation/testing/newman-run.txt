@@ -1,0 +1,68 @@
+newman
+
+Osumare Task Management API
+
+→ 1. Get all tasks
+  GET http://localhost:3000/tasks [200 OK, 281B, 26ms]
+  √  Status is 200
+  √  List response has the backend fields
+
+→ 2. Create task
+  POST http://localhost:3000/tasks [201 Created, 350B, 4ms]
+  √  Status is 201
+  √  Created task response has the backend fields
+
+→ 3. Get task by ID
+  GET http://localhost:3000/tasks/2 [200 OK, 347B, 2ms]
+  √  Status is 200
+  √  Response contains the requested task
+
+→ 4. Update task
+  PUT http://localhost:3000/tasks/2 [200 OK, 354B, 3ms]
+  √  Status is 200
+  √  Updated task reflects the submitted values
+
+→ 5. Delete task
+  DELETE http://localhost:3000/tasks/2 [200 OK, 354B, 2ms]
+  √  Status is 200
+  √  Response contains the deleted task
+
+→ 6. Invalid task ID
+  GET http://localhost:3000/tasks/not-a-number [400 Bad Request, 270B, 1ms]
+  √  Status is 400
+  √  Response reports invalid ID
+
+→ 7. Missing title
+  POST http://localhost:3000/tasks [400 Bad Request, 270B, 1ms]
+  √  Status is 400
+  √  Response reports required fields
+
+→ 8. Missing description
+  POST http://localhost:3000/tasks [400 Bad Request, 270B, 1ms]
+  √  Status is 400
+  √  Response reports required fields
+
+→ 9. Unknown task route
+  GET http://localhost:3000/tasks/1/unknown [404 Not Found, 254B, 2ms]
+  √  Status is 404
+  √  Response reports unknown task route
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │               9 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │               9 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │               0 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │              18 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 813ms                                   │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 799B (approx)                          │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 1ms, max: 26ms, s.d.: 7ms] │
+└─────────────────────────────────────────────────────────────┘

@@ -20,26 +20,10 @@ app.get("/api/health", (req, res) => {
 });
 
 app.get("/tasks", (req, res) => {
-  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
-  const sortBy = req.query.sortBy === "title" ? "title" : "id";
-  const order = req.query.order === "desc" ? -1 : 1;
-  const search = typeof req.query.search === "string" ? req.query.search.trim().toLowerCase() : "";
-
-  const filtered = tasks
-    .filter((task) => !search || `${task.title} ${task.description}`.toLowerCase().includes(search))
-    .sort((a, b) => (sortBy === "title"
-      ? a.title.localeCompare(b.title) * order
-      : (a.id - b.id) * order));
-  const start = (page - 1) * limit;
-
   res.status(200).json({
     message: "Tasks retrieved successfully.",
-    totalTasks: filtered.length,
-    page,
-    limit,
-    totalPages: Math.ceil(filtered.length / limit),
-    tasks: filtered.slice(start, start + limit),
+    totalTasks: tasks.length,
+    tasks,
   });
 });
 

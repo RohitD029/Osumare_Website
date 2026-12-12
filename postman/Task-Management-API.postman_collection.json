@@ -1,0 +1,59 @@
+{
+  "info": {
+    "_postman_id": "60f7b9c8-54be-4a02-98df-6de0e4dcb1b3",
+    "name": "Osumare Task Management API",
+    "description": "Requests for the five task CRUD endpoints and validation/error cases. Run in the listed order; POST Create Task stores its returned ID in the taskId collection variable for later requests. Start the backend first. The API stores tasks in memory, so they reset when the server restarts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get all tasks",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks", "description": "Retrieve the complete in-memory task list." },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.test('List response has the backend fields', () => {", "  pm.expect(body).to.have.all.keys('message', 'totalTasks', 'tasks');", "  pm.expect(body.tasks).to.be.an('array');", "  pm.expect(body.totalTasks).to.eql(body.tasks.length);", "});"] } }]
+    },
+    {
+      "name": "2. Create task",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Prepare property campaign\",\n  \"description\": \"Review the launch brief\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/tasks" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.test('Created task response has the backend fields', () => {", "  pm.expect(body).to.have.all.keys('message', 'task');", "  pm.expect(body.task).to.have.all.keys('id', 'title', 'description');", "});", "if (body.task && body.task.id !== undefined) pm.collectionVariables.set('taskId', String(body.task.id));"] } }]
+    },
+    {
+      "name": "3. Get task by ID",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks/{{taskId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.test('Response contains the requested task', () => {", "  pm.expect(body).to.have.all.keys('message', 'task');", "  pm.expect(body.task.id).to.eql(Number(pm.collectionVariables.get('taskId')));", "});"] } }]
+    },
+    {
+      "name": "4. Update task",
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated property campaign\",\n  \"description\": \"Approve the revised launch brief\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/tasks/{{taskId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.test('Updated task reflects the submitted values', () => {", "  pm.expect(body).to.have.all.keys('message', 'task');", "  pm.expect(body.task.title).to.eql('Updated property campaign');", "  pm.expect(body.task.description).to.eql('Approve the revised launch brief');", "});"] } }]
+    },
+    {
+      "name": "5. Delete task",
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/tasks/{{taskId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));", "const body = pm.response.json();", "pm.test('Response contains the deleted task', () => {", "  pm.expect(body).to.have.all.keys('message', 'task');", "  pm.expect(body.task.id).to.eql(Number(pm.collectionVariables.get('taskId')));", "});"] } }]
+    },
+    {
+      "name": "6. Invalid task ID",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks/not-a-number" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 400', () => pm.response.to.have.status(400));", "pm.test('Response reports invalid ID', () => pm.expect(pm.response.json()).to.eql({ message: 'Task ID must be a positive integer.' }));"] } }]
+    },
+    {
+      "name": "7. Missing title",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"   \",\n  \"description\": \"Description without a title\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/tasks" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 400', () => pm.response.to.have.status(400));", "pm.test('Response reports required fields', () => pm.expect(pm.response.json()).to.eql({ message: 'Title and description are required.' }));"] } }]
+    },
+    {
+      "name": "8. Missing description",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Title without a description\",\n  \"description\": \"  \"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/tasks" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 400', () => pm.response.to.have.status(400));", "pm.test('Response reports required fields', () => pm.expect(pm.response.json()).to.eql({ message: 'Title and description are required.' }));"] } }]
+    },
+    {
+      "name": "9. Unknown task route",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks/1/unknown" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 404', () => pm.response.to.have.status(404));", "pm.test('Response reports unknown task route', () => pm.expect(pm.response.json()).to.eql({ message: 'Task route not found.' }));"] } }]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "taskId", "value": "", "type": "string" }
+  ]
+}

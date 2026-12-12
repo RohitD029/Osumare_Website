@@ -7,7 +7,6 @@ This repository combines the Osumare real estate marketing landing page with the
 - Responsive landing page based on the supplied Real Estate reference, with the provided local images and icons.
 - Semantic page sections, keyboard focus styles, reduced-motion support, lazy-loaded below-the-fold images, and an accessible contact form.
 - In-memory task CRUD API with required-field validation, appropriate HTTP status codes, and JSON error handling.
-- Optional task pagination, title sorting, and case-insensitive search.
 - Contact form endpoint with server-side validation.
 
 ## Run locally
@@ -41,9 +40,9 @@ Returns `201 Created` with the created task. Both fields must be non-empty strin
 
 ### List tasks
 
-`GET /tasks?page=1&limit=10&sortBy=id&order=asc&search=campaign`
+`GET /tasks`
 
-All query parameters are optional. `page` defaults to 1, `limit` defaults to 10 and is capped at 100, `sortBy` accepts `id` or `title`, `order` accepts `asc` or `desc`, and `search` matches title or description without case sensitivity. The response includes `totalTasks`, `page`, `limit`, `totalPages`, and the page's `tasks` array.
+Returns the complete in-memory task list with `message`, `totalTasks`, and `tasks` fields.
 
 ### Retrieve, update, and delete a task
 
@@ -69,8 +68,15 @@ The landing page posts `name`, `phone`, `email`, and `message` to `POST /api/con
 
 ## Implementation notes
 
-Tasks use a monotonically increasing integer ID and an in-memory array, which keeps each CRUD operation straightforward and meets the assignment's no-database requirement. Listing filters before sorting and applies pagination last so page counts reflect the filtered collection. The frontend uses native HTML and CSS for the responsive layout and native `<details>` controls for the FAQ. Express serves the static page and API from one origin, so the form needs no cross-origin configuration.
+Tasks use a monotonically increasing integer ID and an in-memory array, which keeps each CRUD operation straightforward and meets the assignment's no-database requirement. The frontend uses native HTML and CSS for the responsive layout and native `<details>` controls for the FAQ. Express serves the static page and API from one origin, so the form needs no cross-origin configuration.
 
 ## Assignment scope
 
 The backend and frontend assignment files describe separate evaluation requirements. The supplied Real Estate PDF is the landing-page visual/content reference. Those assignment documents are not copied into this repository.
+
+## Submission documents
+
+- [API Documentation](documentation/API_Documentation.pdf)
+- [Project Report](documentation/Project_Report.pdf)
+- [Postman collection](postman/Task-Management-API.postman_collection.json)
+- [Testing evidence instructions](documentation/testing/README.md)
